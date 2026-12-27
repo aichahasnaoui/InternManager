@@ -1,0 +1,76 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InternManager</title>
+  <meta name="_csrf" content="${_csrf.token}"><meta name="_csrf_header" content="${_csrf.headerName}">
+  <script>
+    /* ajoute automatiquement le jeton CSRF aux requetes fetch() non-GET */
+    (function(){var f=window.fetch;window.fetch=function(u,o){o=o||{};var m=(o.method||'GET').toUpperCase();
+      if(m!=='GET'&&m!=='HEAD'){var h=new Headers(o.headers||{});
+        h.set(document.querySelector('meta[name=_csrf_header]').content,document.querySelector('meta[name=_csrf]').content);o.headers=h;}
+      return f.call(this,u,o);};})();
+  </script>
+  <script>
+    (function(){try{var t=localStorage.getItem('im-theme');
+      if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+      document.documentElement.setAttribute('data-bs-theme',t);}catch(e){}})();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="${ctx}/css/style.css" rel="stylesheet">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="${ctx}/"><span class="logo"><i class="bi bi-mortarboard-fill"></i></span>InternManager</a>
+  <div class="nav-label">Navigation</div>
+  <nav class="nav flex-column">
+    <a class="nav-link ${nav=='home'?'active':''}" href="${ctx}/"><i class="bi bi-speedometer2"></i>Tableau de bord</a>
+    <a class="nav-link ${nav=='etudiants'?'active':''}" href="${ctx}/etudiants"><i class="bi bi-people"></i>&Eacute;tudiants</a>
+    <a class="nav-link ${nav=='entreprises'?'active':''}" href="${ctx}/entreprises"><i class="bi bi-building"></i>Entreprises</a>
+    <a class="nav-link ${nav=='stages'?'active':''}" href="${ctx}/stages"><i class="bi bi-briefcase"></i>Stages</a>
+    <div class="nav-label">Intelligence artificielle</div>
+    <a class="nav-link ${nav=='ai'?'active':''}" href="${ctx}/ai"><i class="bi bi-stars"></i>Assistant IA</a>
+    <c:if test="${isAdmin}">
+      <div class="nav-label">Administration</div>
+      <a class="nav-link ${nav=='admin'?'active':''}" href="${ctx}/admin/utilisateurs"><i class="bi bi-shield-lock"></i>Utilisateurs</a>
+    </c:if>
+  </nav>
+  <div class="side-footer">
+    <i class="bi bi-calendar3"></i> Ann&eacute;e universitaire 2026/2027<br>
+    <span class="text-white-50">Gestion des stages</span>
+  </div>
+</aside>
+
+<main class="content">
+  <div class="topbar">
+    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <strong class="mobile-brand"><i class="bi bi-mortarboard-fill" style="color:var(--p2)"></i> InternManager</strong>
+    <div class="top-actions">
+      <span class="top-date"><i class="bi bi-calendar3 me-1"></i><span id="today"></span></span>
+      <div class="user-chip" title="${userEmail}">
+        <span class="avatar sm">${userInitiale}</span>
+        <span class="d-none d-md-block lh-sm"><strong class="small"><c:out value="${userNom}"/></strong><br><span class="text-muted" style="font-size:.7rem"><c:out value="${userRole}"/></span></span>
+        <form method="post" action="${ctx}/logout" class="m-0"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+          <button class="btn-icon danger" title="Se d&eacute;connecter"><i class="bi bi-box-arrow-right"></i></button></form>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Changer de th&egrave;me" title="Mode clair / sombre">
+        <i class="bi bi-moon-stars-fill moon"></i><i class="bi bi-sun-fill sun"></i></button>
+    </div>
+  </div>
+  <c:if test="${not empty success}">
+    <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle-fill me-2"></i>${success}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  </c:if>
+  <c:if test="${not empty error}">
+    <div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle-fill me-2"></i>${error}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  </c:if>

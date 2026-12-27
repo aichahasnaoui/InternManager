@@ -1,0 +1,36 @@
+<%@ page pageEncoding="UTF-8" %>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+  // date du jour
+  var d=document.getElementById('today');
+  if(d) d.textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+  // bascule clair / sombre
+  document.getElementById('themeToggle').addEventListener('click',function(){
+    var root=document.documentElement,next=root.getAttribute('data-bs-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-bs-theme',next);
+    try{localStorage.setItem('im-theme',next);}catch(e){}
+    window.dispatchEvent(new CustomEvent('themechange',{detail:next}));
+  });
+
+  // effet d'onde au clic sur les boutons
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.btn');if(!b)return;
+    var r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');
+    sp.className='ripple';sp.style.width=sp.style.height=s+'px';
+    sp.style.left=(e.clientX-r.left-s/2)+'px';sp.style.top=(e.clientY-r.top-s/2)+'px';
+    b.appendChild(sp);setTimeout(function(){sp.remove();},600);
+  });
+
+  // compteurs animes
+  document.querySelectorAll('.stat .num, .kpi-num').forEach(function(el){
+    var n=parseInt(el.textContent,10);if(isNaN(n)||n===0)return;var t0=null;
+    function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/900,1);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);}
+    el.textContent='0';requestAnimationFrame(step);
+  });
+})();
+</script>
+</body>
+</html>

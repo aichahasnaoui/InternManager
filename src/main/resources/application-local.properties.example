@@ -1,0 +1,27 @@
+# =====================================================================
+# CONFIGURATION LOCALE (secrets) - mode d'emploi :
+#   1. Copiez ce fichier en  application-local.properties  (meme dossier)
+#   2. Remplacez les valeurs ci-dessous
+#   3. Lancez l'application avec le profil "local"
+#      (IntelliJ : Run > Edit Configurations > Environment variables : SPRING_PROFILES_ACTIVE=local)
+# Le fichier application-local.properties est ignore par Git : vos secrets ne seront jamais publies.
+# =====================================================================
+
+# --- Connexion Google (https://console.cloud.google.com > Identifiants > ID client OAuth) ---
+google.client-id=VOTRE_ID_CLIENT.apps.googleusercontent.com
+google.client-secret=VOTRE_SECRET_CLIENT
+
+# --- Envoi du code de verification par e-mail (Gmail) ---
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=votre.adresse@gmail.com
+# "Mot de passe d'application" Gmail de 16 caracteres (PAS votre mot de passe Google normal)
+spring.mail.password=xxxx xxxx xxxx xxxx
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.connectiontimeout=8000
+spring.mail.properties.mail.smtp.timeout=8000
+spring.mail.properties.mail.smtp.writetimeout=8000
+
+# Le code ne s'affiche plus dans la console : il part uniquement par e-mail
+app.otp.dev-log=false
