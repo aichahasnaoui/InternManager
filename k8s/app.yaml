@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internmanager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: internmanager
+  template:
+    metadata:
+      labels:
+        app: internmanager
+    spec:
+      containers:
+        - name: internmanager
+          image: hassnaouiiiii222/internmanager:1.0
+          ports:
+            - containerPort: 8080
+
+          envFrom:
+            - configMapRef:
+                name: app-config
+
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+
+          resources:
+            requests:
+              memory: "512Mi"
+            limits:
+              memory: "1Gi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internmanager-service
+spec:
+  type: NodePort
+  selector:
+    app: internmanager
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
